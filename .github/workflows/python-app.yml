@@ -15,7 +15,7 @@ permissions:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # setup-python has no 3.9 for newer images
 
     steps:
     - uses: actions/checkout@v4
@@ -23,16 +23,15 @@ jobs:
       uses: actions/setup-python@v5
       with:
         python-version: "3.9"
-        cache: 'pipenv'
     - name: Install dependencies
       run: |
-        pip install pipenv==2023.12.1
-        pipenv install -d
-        pip freeze
+        pip install uv==0.14.0
+        uv sync --locked
+        uv pip freeze
     - name: Setup config file
       run: |
         cp config_template.json config.json
     - name: Test with pytest
       run: |
-        pipenv run pytest --cov=app
-        pipenv run coverage report --fail-under=90
+        uv run pytest --cov=app
+        uv run coverage report --fail-under=90

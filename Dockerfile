@@ -1,6 +1,6 @@
 ARG SYS_PLATFORM
 
-FROM --platform=$SYS_PLATFORM python:3.9.10-slim
+FROM --platform=$SYS_PLATFORM python:3.9-slim-bookworm
 
 # Keeps Python from generating .pyc files in the container
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -25,12 +25,9 @@ RUN apt-get update && \
 
 RUN echo "Y" | apt-get install procps
 
-RUN pip install --user pipenv
-RUN pip install --upgrade pip
-
-# Install Rust
-RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
-ENV PATH="/root/.cargo/bin:${PATH}"
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
+# Install into the image's own Python, so that "python3 -m app.service" finds the packages.
+ENV UV_PROJECT_ENVIRONMENT=/usr/local UV_PYTHON_DOWNLOADS=never
 
 # Create home ubuntu service
 RUN mkdir -p /home/ubuntu/apps/$SERVICE_NAME/logs
@@ -39,8 +36,8 @@ RUN mkdir -p /home/ubuntu/apps/$SERVICE_NAME/logs
 WORKDIR /home/ubuntu/apps/$SERVICE_NAME
 
 # Copy and install requirements
-COPY Pipfile Pipfile.lock /home/ubuntu/apps/$SERVICE_NAME/
-RUN /root/.local/bin/pipenv sync --system
+COPY pyproject.toml uv.lock /home/ubuntu/apps/$SERVICE_NAME/
+RUN uv sync --locked --no-dev --inexact
 
 # Copy code folder
 COPY . .
