@@ -46,9 +46,9 @@ Gateway acts as the single point of contact in the [NotifyOne](https://github.co
     2. cd notifyone-gateway
     3. touch config.json
     4. Generate actual keys and values for config.json file. Refer to config_template.json for keys.
-    5. pip isntall pipenv (if not alread installed)
-    6. python3 -m pipenv shell
-    7. python3 -m pipenv install
+    5. pip install uv (if not already installed)
+    6. uv sync
+    7. source .venv/bin/activate
     8. python3 -m app.service
 #### Docker container based deployment
 ###### Here, we pre-assume that you have got docker installed on you system and it's up and running 
