@@ -53,8 +53,9 @@ def create_app(config: dict, blueprints, listeners) -> Sanic:
     app.update_config(dict(config, REQUEST_MAX_HEADER_SIZE=16384))
 
     capture_exception = None
-    apm = config.get("APM") or {}
-    if apm.get("ENABLED"):
+    apm = config.get("APM")
+    # elastic-apm is on unless the config turns it off.
+    if apm is not None and apm.get("ENABLED", True):
         client = Client(config=dict(apm, SERVICE_NAME=config["NAME"]))
         ElasticAPM(app, client=client)
         capture_exception = client.capture_exception
@@ -73,8 +74,6 @@ def run(blueprints, listeners, config: dict):
     debug = config.get("DEBUG", True)
     app = create_app(config, blueprints, listeners)
     if not debug:
-        # Basic config first, so the root logger has a handler to format.
-        logging.basicConfig(level=logging.INFO)
         use_json_logs(config["NAME"])
         _add_access_log(app)
     _setup_sentry(config["NAME"], config)
