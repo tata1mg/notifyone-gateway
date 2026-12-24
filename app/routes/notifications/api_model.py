@@ -1,4 +1,3 @@
-from torpedo.constants import HTTPMethod
 from sanic_openapi import openapi
 
 from app.routes.base_api_model import BaseApiModel, File
@@ -61,7 +60,7 @@ class GetNotificationApiModel(BaseApiModel):
 
     _uri = "/get-notification"
     _name = "get_notification"
-    _method = HTTPMethod.GET.value
+    _method = "get"
     _summary = "API to get status of the triggered notification"
     _description = (
         "This API can be used to fetch the status of a notification request."
@@ -81,7 +80,7 @@ class SendNotificationApiModel(BaseApiModel):
 
     _uri = "/send-notification"
     _name = "send_notification"
-    _method = HTTPMethod.POST.value
+    _method = "post"
     _summary = "API to sent out event notification"
     _description = (
         "This API can be used to trigger notifications for an already created event."

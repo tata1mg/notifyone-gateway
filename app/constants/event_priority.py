@@ -1,7 +1,7 @@
-from commonutils.utils import CustomEnum
+from enum import Enum
 
 
-class EventPriority(CustomEnum):
+class EventPriority(Enum):
     CRITICAL = 'critical'
     HIGH = 'high'
     MEDIUM = 'medium'

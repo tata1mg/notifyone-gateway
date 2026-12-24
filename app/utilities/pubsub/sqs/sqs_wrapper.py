@@ -5,9 +5,7 @@ import base64
 
 from app.constants import NotificationRequestLogStatus, ProcessingType
 from app.services.publisher import Publisher, PublishResult
-
-from commonutils import BaseSQSWrapper
-
+from app.framework.sqs import SQSQueue
 from app.utilities.utils import json_dumps
 
 
@@ -24,7 +22,7 @@ class SQSWrapper(Publisher):
     ):
         config = config or {"SQS": {}}
         self.queue_name = queue_name
-        self.sqs_manager = BaseSQSWrapper(config)
+        self.sqs_queue = SQSQueue(config["SQS"])
         self._create_client_lock = asyncio.Lock()
         self.handler = handler
         self.is_client_created = False
@@ -34,16 +32,16 @@ class SQSWrapper(Publisher):
         asyncio.create_task(self.close_client())
 
     async def close_client(self):
-        await self.sqs_manager.close()
+        await self.sqs_queue.close()
 
     async def init(self):
         if not self.is_client_created:
             async with self._create_client_lock:
                 if not self.is_client_created:
-                    await self.sqs_manager.get_sqs_client(queue_name=self.queue_name)
+                    await self.sqs_queue.connect(self.queue_name)
             self.is_client_created = True
 
-    async def publish(self, payload: dict, attributes=None, **kwargs) -> PublishResult:
+    async def publish(self, payload: dict, attributes=None) -> PublishResult:
         await self.init()
         attributes = attributes or dict()
         payload_json = json_dumps(payload)
@@ -54,9 +52,7 @@ class SQSWrapper(Publisher):
                 "StringValue": "yes"
             }
         try:
-            response = await self.sqs_manager.publish_to_sqs(
-                payload=payload_json, attributes=attributes, batch=False, **kwargs
-            )
+            await self.sqs_queue.send(payload_json, attributes)
             return PublishResult(
                 is_success=True,
                 processing_type=self.PROCESSING_TYPE,

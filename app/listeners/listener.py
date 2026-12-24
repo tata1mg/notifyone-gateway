@@ -1,7 +1,5 @@
 import asyncio
 
-from torpedo.constants import ListenerEventTypes
-
 from app.services import EventNotification
 
 
@@ -10,5 +8,5 @@ async def setup_dispatch_notification(app, loop):
 
 
 other_listeners = [
-    (setup_dispatch_notification, ListenerEventTypes.AFTER_SERVER_START.value)
+    (setup_dispatch_notification, "after_server_start")
 ]
