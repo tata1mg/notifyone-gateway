@@ -2,10 +2,14 @@
 import json
 import logging
 import uuid
+from unittest.mock import MagicMock, patch
 
 import pytest
 
+from app.framework import server
 from app.framework.context import set_request_headers
+from app.framework.errors import JSONErrorHandler
+from app.framework.exceptions import AppError, BadRequestException, EmptyBodyError, UpstreamError
 from app.framework.logs import JSONFormatter
 from app.framework.sqs import SQSQueue
 from app.service_clients.base_api_client import APIClient
@@ -101,3 +105,34 @@ class TestJSONLogs:
         assert line["service_name"] == "gateway"
         assert line["status_code"] == 200
         assert line["message"] == "x" * 2000 + "....."
+
+
+class TestErrorReporting:
+
+    @pytest.mark.parametrize("status, reported", [(500, True), (502, True), (400, False), (404, False)])
+    async def test_failures_of_other_services_are_reported(self, test_cli, status, reported):
+        capture = MagicMock()
+        with patch("app.framework.errors.logger") as logger:
+            JSONErrorHandler(capture).default(MagicMock(), UpstreamError({"message": "x"}, status))
+        assert capture.called is reported
+        # Sentry picks up what is logged as an error
+        assert logger.error.called is reported
+
+    @pytest.mark.parametrize("config, dsn", [
+        ({"SENTRY": {"DSN": "http://key@host/1"}}, "http://key@host/1"),
+        ({"SENTRY": {"DSN": ""}}, ""),
+        ({"SENTRY": {"ENVIRONMENT": "staging"}}, None),
+    ])
+    async def test_sentry_is_started_when_it_is_configured(self, test_cli, config, dsn):
+        with patch.object(server, "sentry_sdk") as sentry_sdk:
+            server._setup_sentry("gateway", config)
+        assert sentry_sdk.init.call_args.kwargs["dsn"] == dsn
+
+    async def test_sentry_is_left_alone_when_it_is_not_configured(self, test_cli):
+        with patch.object(server, "sentry_sdk") as sentry_sdk:
+            server._setup_sentry("gateway", {})
+        assert not sentry_sdk.init.called
+
+    def test_expected_errors_are_quiet_for_sentry(self):
+        for error_class in (AppError, BadRequestException, EmptyBodyError, UpstreamError):
+            assert error_class("x").quiet

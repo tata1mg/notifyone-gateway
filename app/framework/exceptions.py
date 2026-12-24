@@ -3,6 +3,8 @@
 
 class AppError(Exception):
     status_code = 500
+    # Sentry's Sanic integration skips quiet errors. Without this, every rejected request is sent to Sentry.
+    quiet = True
 
     def __init__(self, error, status_code: int = None, meta: dict = None):
         super().__init__(error)

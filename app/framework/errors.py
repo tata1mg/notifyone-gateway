@@ -3,10 +3,13 @@ import logging
 from sanic.exceptions import SanicException
 from sanic.handlers import ErrorHandler
 
-from app.framework.exceptions import AppError
+from app.framework.exceptions import AppError, UpstreamError
 from app.framework.responses import send_error
 
 logger = logging.getLogger()
+
+# Answers from another service that are the caller's doing. Any other is reported as a failure.
+UPSTREAM_CLIENT_ERRORS = {400, 401, 403, 404}
 
 
 class JSONErrorHandler(ErrorHandler):
@@ -22,6 +25,10 @@ class JSONErrorHandler(ErrorHandler):
             logger.error("Handled exception %s for %s", name, request.path)
             self._capture_exception()
             return send_error(exception.args[0], exception.status_code)
+        if isinstance(exception, UpstreamError) and exception.status_code not in UPSTREAM_CLIENT_ERRORS:
+            logger.error("Inter service exception %s for %s", name, request.path)
+            self._capture_exception()
+            return send_error(exception.error, exception.status_code, exception.meta)
         if isinstance(exception, AppError):
             logger.info("Handled exception %s for %s", name, request.path)
             return send_error(exception.error, exception.status_code, exception.meta)

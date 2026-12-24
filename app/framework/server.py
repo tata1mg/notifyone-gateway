@@ -41,8 +41,9 @@ def _add_access_log(app: Sanic):
 
 def _setup_sentry(name: str, config: dict):
     sentry = config.get("SENTRY") or {}
-    if sentry.get("DSN"):
-        sentry_sdk.init(dsn=sentry["DSN"], integrations=[AioHttpIntegration()],
+    # With no DSN key, the SDK reads the SENTRY_DSN environment variable.
+    if sentry:
+        sentry_sdk.init(dsn=sentry.get("DSN"), integrations=[AioHttpIntegration()],
                         environment=sentry.get("ENVIRONMENT", "Local"))
         sentry_sdk.set_tag("service_name", name)
 
