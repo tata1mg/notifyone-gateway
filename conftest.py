@@ -3,12 +3,14 @@ import os
 
 import pytest
 from sanic import Sanic
-from torpedo import Host
+from app.framework import server
+from app.framework.settings import CONFIG
 from app.routes import blueprint_group
 from app.listeners import listeners
 from pytest_sanic.utils import TestClient
 
 from app.constants import EventPriority
+from app.service_clients import NotifyOneCoreClient
 from app.services.event_notification import EventNotification
 
 from tests.mock_resources.notifyone_core.mock_notifyone_core_apis import MockNotifyOneCoreApis
@@ -47,30 +49,16 @@ def sanic_client(loop):
 
 
 @pytest.fixture(scope="session")
-async def app():
-    """
-    Create an app for tests
-    This app works as a dummy app used to mock the outbound http calls (be it inter-service calls or calls to 3rd party applications)
-    Add all the external routes you want to mock with request and response
-    """
-    app = Sanic("notification_gateway")
-    MockNotifyOneCoreApis.mock_apis(app)
-    yield app
-
-
-@pytest.fixture(scope="session")
-def test_cli(loop, app, sanic_client):
-    """Setup a test sanic app"""
-    Host._listeners = listeners
-    client = Host.test_setup(
-        loop,
-        sanic_client,
-        "app.service_clients",
-        app,
-        blueprint_group,
-        gen_schemas=False,
-        db_config=None
-    )
+def test_cli(loop, sanic_client):
+    """Setup a test sanic app, which also serves the mocked NotifyOne Core routes"""
+    Sanic.test_mode = True
+    service = server.create_app(dict(CONFIG, NAME="notification_gateway_under_test"), blueprint_group, listeners)
+    MockNotifyOneCoreApis.mock_apis(service)
+    # The test client neither finalizes the app nor runs its listeners, so both are done here
+    loop.run_until_complete(service._startup())
+    client = loop.run_until_complete(sanic_client(service))
+    NotifyOneCoreClient._host = "http://127.0.0.1:{}".format(client.port)
+    loop.run_until_complete(service._server_event("init", "after"))
     # Update host for critical priority publisher
     EventNotification.HANDLERS[EventPriority.CRITICAL]._host = "http://localhost:{}".format(client.port)
 

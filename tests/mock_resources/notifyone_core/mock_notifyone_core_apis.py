@@ -1,6 +1,7 @@
 from sanic import Sanic
-from torpedo import send_response
-from torpedo.exceptions import HTTPRequestException
+
+from app.framework.exceptions import AppError
+from app.framework.responses import send_response
 
 
 class MockNotifyOneCoreApis:
@@ -82,16 +83,16 @@ class MockNotifyOneCoreApis:
                     ]
                 }
             else:
-                raise HTTPRequestException("Something went wrong")
+                raise AppError("Something went wrong")
             return send_response(data=data)
 
     @classmethod
     def _mock_prepare_notifications_api(cls, app: Sanic):
         @app.route("/prepare-notification", methods=["POST"])
         async def send_notification_sync(request):
-            request_data = request.custom_json()
+            request_data = request.json
             if request_data["source_identifier"] == "raise_500":
-                raise HTTPRequestException("Intentional 500 error raised")
+                raise AppError("Intentional 500 error raised")
             data = {
                 "channels": {}
             }

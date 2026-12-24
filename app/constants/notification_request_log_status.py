@@ -1,7 +1,7 @@
-from commonutils.utils import CustomEnum
+from enum import Enum
 
 
-class NotificationRequestLogStatus(str, CustomEnum):
+class NotificationRequestLogStatus(str, Enum):
     NEW = "NEW"
     INITIATED = "INITIATED"
     FAILED = "FAILED"

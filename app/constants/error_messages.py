@@ -1,7 +1,7 @@
-from commonutils.utils import CustomEnum
+from enum import Enum
 
 
-class ErrorMessages(CustomEnum):
+class ErrorMessages(Enum):
     MISSING_REQUIRED_PARAMS = "missing required parameter - {}"
     INVALID_EMAIL_FORMAT = "invalid email format"
     INVALID_MOBILE_FORMAT = "invalid mobile format"

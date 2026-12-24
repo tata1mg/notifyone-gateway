@@ -1,5 +1,4 @@
-from torpedo import CONFIG
-
+from app.framework.settings import CONFIG
 from app.service_clients.base_api_client import APIClient
 
 
@@ -7,7 +6,7 @@ class NotifyOneCoreClient(APIClient):
     """
     auth service client
     """
-    ns_config = CONFIG.config['NOTIFICATION_SERVICE']
+    ns_config = CONFIG['NOTIFICATION_SERVICE']
     _host = ns_config['HOST']
     _timeout = ns_config['TIMEOUT']
 
@@ -26,11 +25,9 @@ class NotifyOneCoreClient(APIClient):
         params = {
             'attributes': attributes_str
         }
-        result = await cls.get(path, query_params=params)
-        return result.data
+        return await cls.get(path, query_params=params)
 
     @classmethod
     async def get_sent_notifications_by_notification_request_id(cls, notification_request_id):
         path = '/notifications/{notification_request_id}'.format(notification_request_id=notification_request_id)
-        result = await cls.get(path)
-        return result.data
+        return await cls.get(path)

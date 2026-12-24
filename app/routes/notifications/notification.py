@@ -3,9 +3,10 @@ import logging
 from sanic import Blueprint
 from sanic_openapi import openapi
 from sanic_openapi.openapi3.definitions import Parameter
-from torpedo import Request, send_response
-from torpedo.exceptions import BadRequestException
+from sanic.request import Request
 
+from app.framework.exceptions import BadRequestException, EmptyBodyError
+from app.framework.responses import send_response
 from app.services import EventNotification, Notifications
 from app.routes.notifications.api_model import GetNotificationApiModel, SendNotificationApiModel
 from app.constants import ErrorMessages
@@ -32,7 +33,9 @@ async def send_event_notification(request: Request):
     """
     Endpoint to trigger event based notifications
     """
-    request_payload = request.custom_json()
+    request_payload = request.json
+    if request_payload is None:
+        raise EmptyBodyError("Invalid Request")
     event_id = request_payload.get('event_id')
     source_identifier = request_payload.get('source_identifier')
     to_addresses = request_payload.get('to') or dict()
@@ -68,7 +71,7 @@ async def get_event_notification(request: Request):
     """
     Endpoint to trigger event based notifications
     """
-    request_payload = request.request_params()
+    request_payload = request.args
     notification_request_id = request_payload.get('notification_request_id')
     source_identifier = request_payload.get('source_identifier')
     if not (notification_request_id or source_identifier):

@@ -1,8 +1,8 @@
 import logging
 from typing import Dict
 
-from torpedo import CONFIG
-from torpedo.exceptions import BadRequestException
+from app.framework.settings import CONFIG
+from app.framework.exceptions import BadRequestException
 
 from .notifications import Notifications
 from .publisher import Publisher
@@ -16,7 +16,7 @@ from app.utilities.validators import validate_email, validate_mobile
 
 logger = logging.getLogger()
 
-notification_config = CONFIG.config["TRIGGER_NOTIFICATIONS"]
+notification_config = CONFIG["TRIGGER_NOTIFICATIONS"]
 
 
 class EventNotification:

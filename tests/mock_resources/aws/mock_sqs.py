@@ -2,12 +2,12 @@ import boto3
 from urllib.parse import urlparse
 from tests.mock_resources.aws.moto_server import MockServers
 
-from torpedo.common_utils import json_file_to_dict
+from app.framework.settings import load_config
 
 
 def mock_sqs_queues(path:str):
     config_file_path = path + "/config.json"
-    service_config = json_file_to_dict(config_file_path)
+    service_config = load_config(config_file_path)
 
     trigger_notifications_conf = service_config["TRIGGER_NOTIFICATIONS"]
     sqs_config = trigger_notifications_conf["SQS"]

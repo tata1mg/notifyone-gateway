@@ -1,7 +1,7 @@
-from commonutils.utils import CustomEnum
+from enum import Enum
 
 
-class ProcessingType(str, CustomEnum):
+class ProcessingType(str, Enum):
     SYNC = "SYNC"
     ASYNC = "ASYNC"
     UNKNOWN = "UNKNOWN"

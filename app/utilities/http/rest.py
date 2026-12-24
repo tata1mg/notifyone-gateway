@@ -2,9 +2,8 @@ from typing import Any, Dict
 
 from urllib import parse as urlparse
 
-from torpedo.base_http_request import BaseHttpRequest
-
 from app.constants import NotificationRequestLogStatus, ProcessingType
+from app.framework import http
 from app.services.publisher import Publisher, PublishResult
 
 
@@ -18,19 +17,19 @@ class RestApiClientWrapper(Publisher):
 
     async def publish(self, payload: Dict[str, Any]) -> PublishResult:
         url = urlparse.urljoin(self._host, self._endpoint)
-        response = await BaseHttpRequest.request(
+        status, body = await http.request(
             self._method,
             url,
             data=payload,
             headers={"content-type": "application/json"},
         )
-        if response.status == 200:
+        if status == 200:
             publish_result = PublishResult(
                 is_success=True,
                 processing_type=self.PROCESSING_TYPE,
                 status=NotificationRequestLogStatus.SUCCESS,
                 message="Message processed via RestClient",
-                extras=response.data.get("data"),
+                extras=body.get("data"),
             )
         else:
             publish_result = PublishResult(
@@ -38,6 +37,6 @@ class RestApiClientWrapper(Publisher):
                 processing_type=self.PROCESSING_TYPE,
                 status=NotificationRequestLogStatus.FAILED,
                 message="Something went wrong",
-                extras=response.data.get("error", {}).get("message", {}),
+                extras=body.get("error", {}).get("message", {}),
             )
         return publish_result

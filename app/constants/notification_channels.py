@@ -1,7 +1,7 @@
-from commonutils.utils import CustomEnum
+from enum import Enum
 
 
-class NotificationChannels(CustomEnum):
+class NotificationChannels(Enum):
     EMAIL = 'email'
     SMS = 'sms'
     WHATSAPP = 'whatsapp'

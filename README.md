@@ -7,7 +7,7 @@ Gateway acts as the single point of contact in the [NotifyOne](https://github.co
 
 ### Tech Stack 
 * **Python** - version 3.9.10
-* **Framework** - [torpedo](https://github.com/tata1mg/torpedo) [ A lightweight wrapper around the open source [Sanic](https://sanic.dev/en/) framework ]
+* **Framework** - [Sanic](https://sanic.dev/en/)
 
 ### Tools & Technologies
 
