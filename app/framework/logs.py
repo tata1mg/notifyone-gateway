@@ -34,8 +34,20 @@ class JSONFormatter(logging.Formatter):
 
 
 def use_json_logs(service_name: str):
-    """Sanic gives its own loggers their handlers when the app is created, so call this after that."""
+    """
+    Each line is written once, and the root logger stays at WARNING, so only Sanic's loggers and the
+    access log write at INFO. Sanic gives its loggers handlers when the app is created, so call this after that.
+    """
     formatter = JSONFormatter(service_name)
-    for name in (None, "sanic.root", "sanic.error", "sanic.access"):
-        for handler in logging.getLogger(name).handlers:
+    root = logging.getLogger()
+    if not root.handlers:
+        root.addHandler(logging.StreamHandler())
+    for handler in root.handlers:
+        handler.setFormatter(formatter)
+    for name in ("sanic.root", "sanic.error", "sanic.access"):
+        logger = logging.getLogger(name)
+        # Otherwise the root handler writes the line a second time.
+        logger.propagate = False
+        for handler in logger.handlers:
             handler.setFormatter(formatter)
+    logging.getLogger("access").setLevel(logging.INFO)
