@@ -7,6 +7,7 @@ class NotificationChannels(Enum):
     WHATSAPP = 'whatsapp'
     PUSH = 'push'
     CALL = 'call'
+    SLACK = 'slack'
 
     @classmethod
     def email_mandatory_channels(cls):

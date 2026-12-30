@@ -12,5 +12,6 @@ class ErrorMessages(Enum):
     NO_CHANNEL_ACTIVE = "No notification channels are active for this event. Please enable at least one channel to send notifications"
     ONLY_ONE_TO_EMAIL_SUPPORTED = "Currently, only one email address is supported in 'to' address"
     ONLY_ONE_TO_MOBILE_SUPPORTED = "Currently, only one mobile number is supported in 'to' address"
+    INVALID_SLACK_RECIPIENT = "to.slack must be a list with one Slack channel or user"
     ONLY_ONE_TO_DEVICE_SUPPORTED = "Currently, only one device is supported in 'to' address for this push request"
     INVALID_ATTACHMENT_DATA = "Invalid attachment data - attachments must be a list of objects with each object containing exactly two properties - 'url' and 'filename'"
