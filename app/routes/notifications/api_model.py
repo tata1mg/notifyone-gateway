@@ -6,6 +6,7 @@ from app.routes.base_api_model import BaseApiModel, File
 class ToOpenApiModel:
     email = openapi.Array(openapi.String(), desciption="List of email ids, required for email", required=False, example=["abc@gmail.com"])
     mobile = openapi.Array(openapi.String(), desciption="List of 10 digit mobile numbers, required for sms/whatsapp", required=False, example=["6000000000"])
+    slack = openapi.Array(openapi.String(), desciption="Slack channel or user to post to, required for slack. Only one is supported", required=False, example=["#orders"])
     device = openapi.Array(openapi.String(), desciption="List of device registration ids (FCM), required for push notification", required=False, example=["device-id-1"])
 
 

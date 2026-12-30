@@ -57,6 +57,10 @@ class EventNotification:
         email_addresses = to_addresses.get('email') or list()
         mobile_numbers = to_addresses.get('mobile') or dict()
         # devices = to_addresses.get('device') or list()
+        slack = to_addresses.get('slack') or list()
+
+        if not isinstance(slack, list) or len(slack) > 1 or not all(isinstance(to, str) and to for to in slack):
+            raise BadRequestException(ErrorMessages.INVALID_SLACK_RECIPIENT.value)
 
         if len(email_addresses) > 1:
             raise BadRequestException(ErrorMessages.ONLY_ONE_TO_EMAIL_SUPPORTED.value)
@@ -98,6 +102,7 @@ class EventNotification:
         email_addresses = to_addresses.get('email') or list()
         mobile_numbers = to_addresses.get('mobile') or dict()
         devices = to_addresses.get('device') or list()
+        slack = to_addresses.get('slack') or list()
 
         request_id = generate_uuid()
 
@@ -110,7 +115,8 @@ class EventNotification:
             "to": {
                 "email": email_addresses,
                 "mobile": mobile_numbers,
-                "device": devices
+                "device": devices,
+                "slack": slack
             },
             "channels": {
                 "email": payload.get("channels", dict()).get("email") or dict(),
